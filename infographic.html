@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered GitHub Workflow Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Brilliant Blues & Grays -->
+    <!-- Application Structure Plan: The infographic is structured as a top-down narrative scroll. It begins with a high-level hook and a comparison of all four tools to orient the user. It then dedicates a detailed, visually distinct section to each tool (Copilot, Claude, Dependabot, Gemini), combining setup info, key commands (in cards), and a unique visualization tailored to the tool's strength. The narrative concludes with actionable best practices and a quick-reference table. This structure was chosen to guide the developer from general understanding to specific application, making the complex information easily digestible in a single flow. -->
+    <!-- Visualization & Content Choices: 
+        - Tool Comparison -> Goal: Compare -> Radar Chart (Chart.js) -> Justification: Excellent for comparing multiple entities (4 tools) across multiple qualitative dimensions (Generation, Review, etc.) in a single, compact graphic.
+        - Copilot Use Cases -> Goal: Inform/Organize -> Donut Chart (Chart.js) -> Justification: Clearly shows the proportional breakdown of Copilot's primary functions (e.g., review, generation), providing a quick-glance summary.
+        - Dependabot Workflow -> Goal: Organize -> HTML/CSS Flowchart -> Justification: Visualizes a step-by-step process. Since Mermaid/SVG are disallowed, a custom flowchart with styled divs and flexbox is the best alternative to show the PR lifecycle.
+        - Gemini Focus Areas -> Goal: Compare -> Radar Chart (Chart.js) -> Justification: Effectively showcases Gemini's specialized review capabilities across key areas like Security and Performance, highlighting its strength in targeted analysis.
+        - Commands/Data -> Goal: Inform -> Styled Cards (HTML/CSS) -> Justification: Breaks down textual command info into scannable, visually separated units for quick reference.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F5;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .flowchart-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 80px;
+        }
+        .flowchart-arrow::after {
+            content: '→';
+            font-size: 2.5rem;
+            line-height: 1;
+            color: #90CAF9;
+            margin: 0 1rem;
+        }
+        @media (max-width: 767px) {
+            .flowchart-arrow::after {
+                content: '↓';
+                margin: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-700 antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center py-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-[#0D47A1]">Supercharge Your GitHub Workflow</h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">A developer's guide to leveraging AI-powered commands from Copilot, Claude, Dependabot, and Gemini directly in your pull requests.</p>
+        </header>
+
+        <section id="tool-comparison" class="mb-16">
+            <h2 class="text-3xl font-bold text-center text-[#1976D2] mb-2">AI Tool Capabilities at a Glance</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Each AI tool offers unique strengths. This chart compares their core functions to help you choose the right one for the task, from code generation to automated dependency management.</p>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="chart-container max-w-2xl h-[40vh] md:h-96">
+                    <canvas id="toolComparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-20">
+
+            <section id="copilot">
+                <h2 class="text-3xl font-bold text-[#1976D2] mb-3">GitHub Copilot</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-3xl">Copilot is deeply integrated into the GitHub ecosystem, acting as an AI pair programmer to suggest, fix, and explain code throughout the development lifecycle.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4 text-[#0D47A1]">Key Commands & Interactions</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-semibold text-[#0D47A1]">Generate PR Description</p>
+                                <p class="text-sm text-gray-700">Use the <code class="bg-blue-200 text-blue-800 px-1 rounded">/copilot</code> command in the Chat UI to auto-generate pull request summaries.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-semibold text-[#0D47A1]">Request Review</p>
+                                <p class="text-sm text-gray-700">Click the "Reviewers" dropdown in a PR and select "Copilot" to trigger an automated review.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-semibold text-[#0D47A1]">Diagnose CI Failures</p>
+                                <p class="text-sm text-gray-700">Prompt in chat: "Why did CI fail?" Copilot analyzes logs and suggests fixes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                         <h3 class="text-xl font-semibold text-center mb-4 text-[#0D47A1]">Primary Use Cases</h3>
+                        <div class="chart-container max-w-sm h-72 md:h-80">
+                            <canvas id="copilotChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="claude">
+                <h2 class="text-3xl font-bold text-[#1976D2] mb-3">Claude</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-3xl">Integrated via GitHub Actions, Claude excels at understanding context and providing human-like explanations, making it ideal for high-level reviews and generating documentation.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white rounded-lg shadow-md p-6 order-2 md:order-1">
+                        <h3 class="text-xl text-center font-semibold mb-4 text-[#0D47A1]">Key Strengths</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-blue-500 font-bold text-2xl mr-3 mt-1">✓</span>
+                                <div><strong class="text-gray-800">Contextual Summaries:</strong> Generates clear, concise summaries of complex changes, perfect for getting up to speed on a large PR.</div>
+                            </li>
+                             <li class="flex items-start">
+                                <span class="text-blue-500 font-bold text-2xl mr-3 mt-1">✓</span>
+                                <div><strong class="text-gray-800">Logical Analysis:</strong> Focuses on the "why" behind code, reviewing for logical soundness and clarity, not just syntax.</div>
+                            </li>
+                             <li class="flex items-start">
+                                <span class="text-blue-500 font-bold text-2xl mr-3 mt-1">✓</span>
+                                <div><strong class="text-gray-800">Feature Implementation:</strong> Can generate entire code patches or new features based on descriptive prompts in an issue or PR.</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 order-1 md:order-2">
+                         <h3 class="text-xl font-semibold mb-4 text-[#0D47A1]">Popular Commands</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">@claude review</p>
+                                <p class="text-sm text-gray-700">Requests a comprehensive review focusing on logic and code readability.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">@claude fix</p>
+                                <p class="text-sm text-gray-700">Proposes code patches to address failing tests or other identified issues.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">@claude implement [feature]</p>
+                                <p class="text-sm text-gray-700">Asks Claude to generate a PR or patch to implement a requested feature.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="dependabot">
+                <h2 class="text-3xl font-bold text-[#1976D2] mb-3">Dependabot</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-3xl">GitHub's native dependency manager automates the tedious process of keeping your projects up-to-date, creating PRs for new package versions that you can manage with simple commands.</p>
+                <div class="bg-white rounded-lg shadow-md p-8">
+                     <h3 class="text-xl font-semibold mb-6 text-center text-[#0D47A1]">Typical PR Workflow & Commands</h3>
+                     <div class="flex flex-col md:flex-row justify-center items-center">
+                         <div class="flowchart-step bg-[#E3F2FD] text-[#0D47A1] font-semibold p-4 rounded-lg shadow-sm w-48">Dependabot creates PR for update</div>
+                         <div class="flowchart-arrow"></div>
+                         <div class="flowchart-step bg-[#E3F2FD] text-[#0D47A1] font-semibold p-4 rounded-lg shadow-sm w-48">CI Checks Pass</div>
+                         <div class="flowchart-arrow"></div>
+                         <div class="flex flex-col space-y-2">
+                             <div class="flowchart-step bg-blue-200 border border-blue-400 p-2 rounded w-48 text-xs"><code class="font-bold">@dependabot merge</code><br/>Merge automatically</div>
+                             <div class="flowchart-step bg-blue-200 border border-blue-400 p-2 rounded w-48 text-xs"><code class="font-bold">@dependabot rebase</code><br/>Fix conflicts</div>
+                             <div class="flowchart-step bg-gray-200 border border-gray-400 p-2 rounded w-48 text-xs"><code class="font-bold">@dependabot ignore</code><br/>Skip this update</div>
+                         </div>
+                     </div>
+                 </div>
+            </section>
+            
+            <section id="gemini">
+                <h2 class="text-3xl font-bold text-[#1976D2] mb-3">Google Gemini</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-3xl">Gemini's advanced reasoning makes it powerful for highly specific, deep-dive reviews. Integrate it via GitHub Actions to get expert-level feedback on critical aspects of your code.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4 text-[#0D47A1]">Targeted Commands</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">/gemini review --focus=security</p>
+                                <p class="text-sm text-gray-700">Requests a review focused on a specific area, like security vulnerabilities.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">/gemini summarize</p>
+                                <p class="text-sm text-gray-700">Provides a concise summary of changes, ideal for large or complex diffs.</p>
+                            </div>
+                            <div class="p-4 bg-[#E3F2FD] rounded-md">
+                                <p class="font-mono text-sm font-semibold text-[#0D47A1]">/gemini suggest tests</p>
+                                <p class="text-sm text-gray-700">Asks Gemini to generate test cases for the changed code to improve coverage.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div>
+                         <h3 class="text-xl font-semibold text-center mb-4 text-[#0D47A1]">Specialized Review Areas</h3>
+                        <div class="chart-container max-w-lg h-[40vh] md:h-96">
+                            <canvas id="geminiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tooltipTitleCallback = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                  return label.join(' ');
+                                } else {
+                                  return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            function initToolComparisonChart() {
+                const ctx = document.getElementById('toolComparisonChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: [['Code', 'Generation'], ['Review', 'Depth'], 'Automation', ['Contextual', 'Understanding'], ['Dependency', 'Management']],
+                        datasets: [{
+                            label: 'Copilot',
+                            data: [8, 7, 6, 8, 2],
+                            backgroundColor: 'rgba(66, 165, 245, 0.2)',
+                            borderColor: '#1976D2',
+                            pointBackgroundColor: '#1976D2',
+                            borderWidth: 2,
+                        }, {
+                            label: 'Claude',
+                            data: [7, 8, 5, 9, 1],
+                            backgroundColor: 'rgba(255, 167, 38, 0.2)',
+                            borderColor: '#FFA726',
+                            pointBackgroundColor: '#FFA726',
+                            borderWidth: 2,
+                        }, {
+                            label: 'Dependabot',
+                            data: [0, 2, 10, 3, 10],
+                            backgroundColor: 'rgba(126, 87, 194, 0.2)',
+                            borderColor: '#7E57C2',
+                            pointBackgroundColor: '#7E57C2',
+                             borderWidth: 2,
+                        },{
+                            label: 'Gemini',
+                            data: [6, 9, 5, 8, 1],
+                            backgroundColor: 'rgba(118, 255, 3, 0.2)',
+                            borderColor: '#76FF03',
+                            pointBackgroundColor: '#76FF03',
+                             borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                         scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                pointLabels: { font: { size: 12 } },
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                ticks: {
+                                    backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                    stepSize: 2
+                                }
+                            }
+                        },
+                        ...tooltipTitleCallback
+                    }
+                });
+            }
+
+            function initCopilotChart() {
+                const ctx = document.getElementById('copilotChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Code Generation', 'Review & Refactor', 'Explanation', 'CI Diagnosis'],
+                        datasets: [{
+                            label: 'Copilot Functions',
+                            data: [40, 30, 20, 10],
+                            backgroundColor: ['#0D47A1', '#1976D2', '#42A5F5', '#90CAF9'],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 3,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                             ...tooltipTitleCallback.plugins
+                        }
+                    }
+                });
+            }
+
+            function initGeminiChart() {
+                const ctx = document.getElementById('geminiChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Security', 'Performance', 'Readability', ['Test', 'Generation'], 'Documentation'],
+                        datasets: [{
+                            label: 'Gemini Review Focus',
+                            data: [9, 8, 7, 8, 7],
+                            backgroundColor: 'rgba(66, 165, 245, 0.2)',
+                            borderColor: '#1976D2',
+                            pointBackgroundColor: '#1976D2',
+                             borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                pointLabels: { font: { size: 14 } },
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                ticks: {
+                                    backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                    stepSize: 2
+                                }
+                            }
+                        },
+                         ...tooltipTitleCallback
+                    }
+                });
+            }
+            
+            initToolComparisonChart();
+            initCopilotChart();
+            initGeminiChart();
+        });
+    </script>
+</body>
+</html>

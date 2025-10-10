@@ -1,0 +1,8 @@
+{
+  "dashboard": {
+    "title": "Hank Observability",
+    "panels": [],
+    "version": 1
+  },
+  "overwrite": true
+}
