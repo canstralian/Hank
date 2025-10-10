@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "baseUrl": "./",
+    "paths": {
+      "@/components/*": ["app/components/*"],
+      "@/features/*": ["app/features/*"],
+      "@/services/*": ["app/services/*"],
+      "@/pages/*": ["app/pages/*"]
+    }
+  },
+  "include": ["app", "vite.config.ts", "env.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,32 +1,26 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Hank Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Outcome-Driven Value
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every deliverable must trace back to a validated user or business outcome. Features that do not demonstrate measurable value in discovery reviews are deferred until a clear benefit is identified.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Specification as the Single Source of Truth
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Specifications live alongside code, and the team commits to keeping them current. Implementation work cannot begin until the specification captures scope, acceptance criteria, and edge cases the team agrees on.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Test-Led Implementation
+
+Automated tests are written before production code for every change. The test suite is treated as a product asset—stable, deterministic, and fast enough to run on every pull request.
+
+### IV. Incremental Delivery with Guardrails
+
+Work is sliced into independently shippable increments. Each increment must preserve backward compatibility, include migration guidance when needed, and ship behind a controlled rollout when risk is elevated.
+
+### V. Observability and Operational Excellence
+
+Runtime behaviour is observable through structured logging, metrics, and alerts defined in the specification. Incident learnings flow back into the specification to prevent recurrence and to refine operating procedures.
 
 ## [SECTION_2_NAME]
 <!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->

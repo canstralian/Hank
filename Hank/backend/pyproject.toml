@@ -1,0 +1,71 @@
+[project]
+name = "hank-backend"
+version = "0.1.0"
+description = "Backend services for the Hank algorithmic trading platform"
+readme = "README.md"
+authors = [{ name = "Hank Team" }]
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic",
+  "sqlalchemy",
+  "asyncpg",
+  "aiokafka",
+  "redis",
+  "pandas",
+  "scikit-learn",
+  "pytorch",
+  "httpx",
+  "python-dotenv",
+  "structlog",
+  "opentelemetry-sdk",
+  "opentelemetry-exporter-otlp",
+  "prometheus-client",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "ruff",
+  "black",
+  "mypy",
+  "types-redis",
+  "types-requests",
+  "httpx",
+  "types-python-dateutil",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "UP", "B", "ANN", "ASYNC"]
+ignore = ["ANN101", "ANN102"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+strict = false
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+addopts = "-ra -q --strict-markers"
+testpaths = [
+  "tests/unit",
+  "tests/integration",
+  "tests/contract",
+  "tests/performance",
+]
+filterwarnings = [
+  "error::DeprecationWarning",
+]

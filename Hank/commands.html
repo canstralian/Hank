@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive AI PR Command Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Harmony -->
+    <!-- Application Structure Plan: The application is structured as an interactive, filterable dashboard. A top navigation bar with buttons for each AI tool allows users to instantly filter the displayed commands. Each command is presented as a self-contained "card" for clarity. This structure was chosen over a static document format to provide developers with a fast, task-oriented way to find specific commands for the tool they are using, significantly improving usability and efficiency. The default view shows all commands, offering a complete overview, while filters provide focused views. -->
+    <!-- Visualization & Content Choices: The source report's content is primarily textual commands and descriptions. Therefore, the primary presentation method is structured text within styled cards (HTML/Tailwind), not data charts. Goal: Organize & Inform. Method: Filterable card layout. Interaction: Users click tool-specific buttons to filter the command cards, which are dynamically shown or hidden via JavaScript. This provides immediate access to relevant information. A modal window provides integration/setup details on demand, keeping the main interface clean. Justification: This design directly supports a developer's workflow of quickly looking up reference material. Library: Vanilla JS for all interactions. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7;
+            color: #4A4A4A;
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #4A5568;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .command-card {
+            transition: opacity 0.5s ease, transform 0.3s ease;
+            will-change: opacity, transform;
+        }
+        .command-card.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            display: none;
+        }
+        code {
+            background-color: #E2E8F0;
+            color: #2D3748;
+            padding: 0.2em 0.4em;
+            margin: 0;
+            font-size: 0.9em;
+            border-radius: 3px;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="app" class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 tracking-tight">AI-Powered GitHub PR Commands</h1>
+            <p class="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">An interactive guide to using AI tools like Copilot, Claude, Dependabot, and Gemini in your pull request workflow.</p>
+        </header>
+
+        <nav id="filter-nav" class="flex flex-wrap justify-center items-center gap-2 md:gap-4 mb-10">
+            <button data-filter="all" class="filter-btn active font-medium py-2 px-5 rounded-full bg-white border border-gray-300 hover:bg-gray-100">All</button>
+            <button data-filter="copilot" class="filter-btn font-medium py-2 px-5 rounded-full bg-white border border-gray-300 hover:bg-gray-100">Copilot</button>
+            <button data-filter="claude" class="filter-btn font-medium py-2 px-5 rounded-full bg-white border border-gray-300 hover:bg-gray-100">Claude</button>
+            <button data-filter="dependabot" class="filter-btn font-medium py-2 px-5 rounded-full bg-white border border-gray-300 hover:bg-gray-100">Dependabot</button>
+            <button data-filter="gemini" class="filter-btn font-medium py-2 px-5 rounded-full bg-white border border-gray-300 hover:bg-gray-100">Gemini</button>
+            <button id="setup-info-btn" class="font-medium py-2 px-5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 hover:bg-blue-200">
+                Integration Info
+            </button>
+        </nav>
+        
+        <main id="commands-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </main>
+        
+    </div>
+
+    <div id="setup-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-2xl p-6 md:p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Tool Integration Setup</h2>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+            </div>
+            <div class="space-y-6 text-gray-700">
+                <div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">GitHub Copilot</h3>
+                    <p>Copilot is a native GitHub product. For PR integration, you need GitHub Copilot Enterprise or the GitHub CLI with the Copilot extension.</p>
+                    <ol class="list-decimal list-inside mt-2 space-y-1">
+                        <li>Ensure you have a GitHub Copilot Business or Enterprise subscription.</li>
+                        <li>For CLI integration, install the GitHub CLI and the extension: <code>gh extension install github/gh-copilot</code>.</li>
+                        <li>Authenticate via the command line: <code>gh auth login</code>.</li>
+                    </ol>
+                </div>
+                <div class="border-t pt-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Claude & Gemini</h3>
+                    <p>These tools are integrated via third-party GitHub Apps from the Marketplace. Commands will depend on the specific app installed (e.g., `@claude-bot`, `@gemini-bot`).</p>
+                    <ol class="list-decimal list-inside mt-2 space-y-1">
+                        <li>Go to the GitHub Marketplace and search for a code review app that uses Claude or Gemini.</li>
+                        <li>Install the app and grant it access to your repositories.</li>
+                        <li>Follow the app's specific configuration instructions.</li>
+                    </ol>
+                </div>
+                <div class="border-t pt-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Dependabot</h3>
+                    <p>Dependabot is a native GitHub feature and doesn't require a separate installation.</p>
+                    <ol class="list-decimal list-inside mt-2 space-y-1">
+                        <li>Create a <code>dependabot.yml</code> file in the <code>.github</code> directory of your repository.</li>
+                        <li>Configure the file to specify package ecosystems and the desired update schedule.</li>
+                        <li>Commit the file to your main branch to activate Dependabot.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const commandsData = [
+                { tool: 'copilot', command: 'gh copilot suggest', description: '(CLI) Provides suggestions for a local branch.', useCase: 'Get AI suggestions for code improvements before creating a PR.' },
+                { tool: 'copilot', command: '@github-copilot explain', description: '(PR Comment) Asks Copilot to provide an explanation of a selected code block.', useCase: 'Quickly understand the purpose and logic of complex code in a PR.' },
+                { tool: 'copilot', command: '/fix', description: '(PR Review Comment) Triggers Copilot to suggest a fix for an issue you\'ve identified.', useCase: 'Automate the process of fixing minor issues or boilerplate code.' },
+                { tool: 'copilot', command: 'PR Summary Generation', description: '(Automatic) Copilot can automatically generate a summary for your PR description.', useCase: 'Save time writing PR summaries and ensure consistency.' },
+                { tool: 'claude', command: '@claude-bot review', description: 'Requests a comprehensive review of the PR, focusing on clarity and logic.', useCase: 'Get a "second opinion" on code readability and implementation strategy.' },
+                { tool: 'claude', command: '@claude-bot summarize', description: 'Asks the bot to generate a concise summary of all changes.', useCase: 'Quickly catch up on the context of a large or complex PR.' },
+                { tool: 'claude', command: '@claude-bot test-plan', description: 'Creates a list of suggested test cases based on the code changes.', useCase: 'Ensure adequate test coverage and identify edge cases you might have missed.' },
+                { tool: 'dependabot', command: '@dependabot merge', description: 'Merges the PR once CI checks have passed.', useCase: 'Automate the merging of safe, minor version updates.' },
+                { tool: 'dependabot', command: '@dependabot squash and merge', description: 'Squashes the commits and merges the PR after CI passes.', useCase: 'Keep a clean, linear Git history for dependency updates.' },
+                { tool: 'dependabot', command: '@dependabot rebase', description: 'Rebases the PR against the base branch.', useCase: 'Resolve merge conflicts with the target branch.' },
+                { tool: 'dependabot', command: '@dependabot recreate', description: 'Closes the current PR and creates a new one.', useCase: 'Apply changes made to your `dependabot.yml` config or fetch the latest version.' },
+                { tool: 'dependabot', command: '@dependabot ignore ...', description: 'Options: `this dependency`, `this major version`, `this minor version`.', useCase: 'Temporarily or permanently stop Dependabot from suggesting updates for a specific package.' },
+                { tool: 'gemini', command: '@gemini-bot review --focus=[area]', description: 'Requests a review with a specific focus, e.g., `performance`, `security`, `readability`.', useCase: 'Get expert-level feedback on a critical aspect of your code.' },
+                { tool: 'gemini', command: '@gemini-bot optimize', description: 'Asks the bot to suggest specific code optimizations for efficiency or speed.', useCase: 'Refactor a computationally intensive function or reduce resource usage.' },
+                { tool: 'gemini', command: '@gemini-bot document', description: 'Generates documentation (e.g., JSDoc, Python docstrings) for the new code.', useCase: 'Enforce documentation standards and save time on writing boilerplate comments.' },
+                { tool: 'gemini', command: '@gemini-bot changelog', description: 'Creates a draft changelog entry based on the PR\'s title and changes.', useCase: 'Standardize changelog formats and automate a key part of the release process.' }
+            ];
+
+            const grid = document.getElementById('commands-grid');
+            const nav = document.getElementById('filter-nav');
+            const buttons = nav.querySelectorAll('.filter-btn');
+
+            function renderCards(filter = 'all') {
+                grid.innerHTML = '';
+                const filteredData = filter === 'all' 
+                    ? commandsData 
+                    : commandsData.filter(item => item.tool === filter);
+
+                filteredData.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'command-card bg-white p-6 rounded-lg border border-gray-200 shadow-sm hover:shadow-md';
+                    card.dataset.tool = item.tool;
+
+                    const toolColors = {
+                        copilot: 'bg-gray-200 text-gray-800',
+                        claude: 'bg-orange-100 text-orange-800',
+                        dependabot: 'bg-blue-100 text-blue-800',
+                        gemini: 'bg-purple-100 text-purple-800'
+                    };
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-semibold text-gray-900 break-words pr-2"><code>${item.command}</code></h3>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${toolColors[item.tool]}">${item.tool}</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">${item.description}</p>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">Use Case:</p>
+                            <p class="text-sm text-gray-600 mt-1">${item.useCase}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+
+            function filterCards(filter) {
+                 const cards = grid.querySelectorAll('.command-card');
+                 cards.forEach(card => {
+                    const show = filter === 'all' || card.dataset.tool === filter;
+                    if(show) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            }
+            
+            nav.addEventListener('click', (e) => {
+                if (e.target.matches('.filter-btn')) {
+                    const filter = e.target.dataset.filter;
+                    buttons.forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    filterCards(filter);
+                }
+            });
+
+            const modal = document.getElementById('setup-modal');
+            const setupBtn = document.getElementById('setup-info-btn');
+            const closeBtn = document.getElementById('close-modal-btn');
+
+            const openModal = () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+            const closeModal = () => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            };
+
+            setupBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            renderCards('all');
+            filterCards('all');
+        });
+    </script>
+</body>
+</html>
