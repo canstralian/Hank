@@ -1,5 +1,30 @@
 version: "3.9"
 
+# This Docker Compose file sets up the infrastructure for the Hank trading platform,
+# including Kafka for messaging, Redis for caching, PostgreSQL for data storage,
+# MinIO for object storage, Prometheus for monitoring, and Grafana for visualization.
+#
+# To run this stack, create a .env file in this directory with the following variables:
+# POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+# MINIO_ROOT_USER, MINIO_ROOT_PASSWORD
+# GF_SECURITY_ADMIN_USER, GF_SECURITY_ADMIN_PASSWORD
+
+networks:
+  hank-net:
+    driver: bridge
+
+volumes:
+  kafka_data:
+    driver: local
+  redis_data:
+    driver: local
+  postgres_data:
+    driver: local
+  minio_data:
+    driver: local
+  grafana_data:
+    driver: local
+
 services:
   kafka:
     image: bitnami/kafka:3.7.0
@@ -17,37 +42,89 @@ services:
       - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=false
     volumes:
       - kafka_data:/bitnami/kafka
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
 
   redis:
-    image: redis:7.4
+    image: redis:7.2.5 # Pinned to a specific patch version for stability
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   postgres:
-    image: postgres:16
+    image: postgres:16.3 # Pinned to a specific patch version
     environment:
-      POSTGRES_USER: spec
-      POSTGRES_PASSWORD: spec
-      POSTGRES_DB: spec
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   iceberg-minio:
     image: minio/minio:RELEASE.2024-09-01T00-00-00Z
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio123
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
       - minio_data:/data
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
 
   prometheus:
     image: prom/prometheus:v2.54.1
@@ -55,21 +132,30 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana:11.1.4
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
-
-volumes:
-  kafka_data:
-  redis_data:
-  postgres_data:
-  minio_data:
-  grafana_data:
+    networks:
+      - hank-net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    restart: unless-stopped

@@ -23,7 +23,7 @@ This guide onboards contributors to local development and paper-trading workflow
    - Install frontend tooling: `cd frontend && pnpm install`
 3. **Launch infrastructure dependencies**
    - `docker compose up kafka redis postgres iceberg-minio prometheus grafana -d`
-   - Seed topics/schemas: `just bootstrap-streams`
+   - Seed Kafka topics: `uv run python backend/scripts/bootstrap_streams.py`
 4. **Run services**
    - Backend: `just api` (spawns FastAPI services with auto-reload)
    - Pipelines: `just workers` (runs backtester + ML workers)
